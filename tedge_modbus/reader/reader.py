@@ -306,10 +306,6 @@ class ModbusPoll:
             return ModbusTcpClient(
                 host=device["ip"],
                 port=device["port"],
-                # TODO: Check if these parameters really supported by ModbusTcpClient?
-                auto_open=True,
-                auto_close=True,
-                debug=True,
             )
         raise ValueError(
             "Expected protocol to be RTU or TCP. Got " + device["protocol"] + "."
@@ -546,7 +542,14 @@ class ModbusPoll:
                 broker = self.base_config["thinedge"]["mqtthost"]
                 port = self.base_config["thinedge"]["mqttport"]
                 client_id = "modbus-client"
-                client = mqtt_client.Client(client_id)
+                # paho-mqtt >= 2.0 (e.g. Debian 13) requires the callback API
+                # version to be given; keep the 1.x callback signatures so the
+                # same code also runs with paho-mqtt 1.x
+                client_args = {"client_id": client_id}
+                callback_api_version = getattr(mqtt_client, "CallbackAPIVersion", None)
+                if callback_api_version is not None:
+                    client_args["callback_api_version"] = callback_api_version.VERSION1
+                client = mqtt_client.Client(**client_args)
 
                 # Set up callbacks
                 client.on_connect = self.on_connect
