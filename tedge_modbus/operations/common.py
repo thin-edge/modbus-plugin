@@ -71,9 +71,6 @@ def build_modbus_client(target_device: dict, protocol: str):
         return ModbusTcpClient(
             host=target_device["ip"],
             port=target_device["port"],
-            auto_open=True,
-            auto_close=True,
-            debug=True,
         )
     if protocol == "RTU":
         return ModbusSerialClient(

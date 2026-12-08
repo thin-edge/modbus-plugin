@@ -306,10 +306,6 @@ class ModbusPoll:
             return ModbusTcpClient(
                 host=device["ip"],
                 port=device["port"],
-                # TODO: Check if these parameters really supported by ModbusTcpClient?
-                auto_open=True,
-                auto_close=True,
-                debug=True,
             )
         raise ValueError(
             "Expected protocol to be RTU or TCP. Got " + device["protocol"] + "."
